@@ -1,4 +1,5 @@
 import { createOcean } from "./ocean.js";
+import { createShipRenderer } from "./ship3d.js";
 
 const canvas = document.querySelector("#ocean");
 const loading = document.querySelector("#loading");
@@ -22,7 +23,7 @@ if (!gl) {
   loading.hidden = true;
   error.hidden = false;
 } else {
-  let ocean;
+  let ocean, ship;
   let width = 1, height = 1, quality = mobile ? 0.88 : 1;
   let yaw = 0, targetYaw = 0, pitch = 0, targetPitch = 0;
   let dragging = false, lastX = 0, lastY = 0;
@@ -43,7 +44,7 @@ if (!gl) {
     }
   };
 
-  const initRenderer = () => { ocean = createOcean(gl); resize(); };
+  const initRenderer = () => { ocean = createOcean(gl); ship = createShipRenderer(gl); resize(); };
 
   try { initRenderer(); }
   catch (err) {
@@ -85,7 +86,9 @@ if (!gl) {
         // Smooth camera movement while keeping yaw unbounded for seamless full turns.
         yaw += (targetYaw - yaw) * 0.12;
         pitch += (targetPitch - pitch) * 0.10;
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         ocean.draw(now / 1000, width, height, yaw, pitch);
+        ship.draw(now / 1000, width, height, yaw, pitch);
         sampleFrames++;
 
         if (!sampleStart) sampleStart = now;

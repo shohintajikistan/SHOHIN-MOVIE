@@ -134,7 +134,7 @@ vec3 sea(vec2 uv){
 void main(){
  vec2 uv=gl_FragCoord.xy/resolution;
  float horizon=.535+lookY*.34;
- vec3 col=uv.y>horizon?sky(uv):sea(uv);\n vec3 ship=shipMask(uv,horizon,lookX);\n float shipVisible=max(ship.r,max(ship.g,ship.b));\n col=mix(col,ship,step(.001,shipVisible));
+ vec3 col=uv.y>horizon?sky(uv):sea(uv);
  float vignette=1.-smoothstep(.18,1.15,length((uv-.5)*vec2(.9,1.)));
  col*=.88+.12*vignette;
  gl_FragColor=vec4(col,1.);
@@ -184,6 +184,8 @@ export function createOcean(gl) {
   return {
     draw(seconds, width, height, yaw, pitch) {
       gl.useProgram(program);
+      gl.disable(gl.DEPTH_TEST);
+      gl.depthMask(false);
       gl.uniform2f(resolution, width, height);
       gl.uniform1f(time, seconds);
       gl.uniform1f(lookX, yaw);
