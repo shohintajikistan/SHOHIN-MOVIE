@@ -30,7 +30,7 @@ vec3 sky(vec2 uv){
  vec3 c=mix(low,mid,smoothstep(0.,.68,y));
  c=mix(c,top,smoothstep(.55,1.,y));
  vec2 cloudUV=vec2(uv.x*3.+time*.003,uv.y*5.);
- float cloud=noise(cloudUV)*.55+noise(cloudUV*2.4)*.28+noise(cloudUV*5.)*.17;
+ float cloud=noise(cloudUV)*.62+noise(cloudUV*2.4)*.38;
  float mask=smoothstep(.58,.83,cloud)*smoothstep(.36,.75,y);
  c=mix(c,vec3(.82,.88,.88),mask*.24);
  vec2 sunPos=vec2(.73+lookX*.08,.69+lookY*.08);
@@ -63,9 +63,9 @@ vec3 sea(vec2 uv){
  float sunX=.73+lookX*.08;
  float streak=exp(-pow((uv.x-sunX)*24.,2.))*exp(-depth*2.8);
  float glint=pow(max(dot(n,normalize(vec3(-.22,.3,1.))),0.),48.)*streak;
- float chop=noise(p*vec2(2.5,5.)+time*.35);
+ float chop=noise(p*vec2(2.5,5.)+vec2(time*.35));
  float crest=smoothstep(.27,.53,h+chop*.08)*smoothstep(.015,.13,depth);
- float foam=crest*(.25+.75*noise(p*5.+time*.7));
+ float foam=crest*(.25+.75*noise(p*5.+vec2(time*.7)));
  water=mix(water,vec3(.55,.73,.72),foam*.5);
  water+=vec3(.72,.83,.79)*(spec*.75+glint*.6);
  water+=vec3(.16,.3,.31)*fresnel;
@@ -98,12 +98,18 @@ export function createOcean(gl) {
     return shader;
   };
 
+  const vertexShader = compile(gl.VERTEX_SHADER, vertex);
+  const fragmentShader = compile(gl.FRAGMENT_SHADER, fragment);
   const program = gl.createProgram();
-  gl.attachShader(program, compile(gl.VERTEX_SHADER, vertex));
-  gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragment));
+  gl.attachShader(program, vertexShader);
+  gl.attachShader(program, fragmentShader);
   gl.linkProgram(program);
+  gl.deleteShader(vertexShader);
+  gl.deleteShader(fragmentShader);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    throw new Error(gl.getProgramInfoLog(program) || "Program link failed");
+    const message = gl.getProgramInfoLog(program);
+    gl.deleteProgram(program);
+    throw new Error(message || "Program link failed");
   }
 
   const buffer = gl.createBuffer();
