@@ -10,13 +10,9 @@ const targetFPS = reducedMotion ? 20 : (mobile ? 30 : 60);
 const frameInterval = 1000 / targetFPS;
 
 const contextOptions = {
-  alpha: false,
-  antialias: false,
-  depth: false,
-  stencil: false,
+  alpha: false, antialias: false, depth: false, stencil: false,
   powerPreference: mobile ? "low-power" : "high-performance",
-  premultipliedAlpha: false,
-  preserveDrawingBuffer: false
+  premultipliedAlpha: false, preserveDrawingBuffer: false
 };
 
 let gl = canvas.getContext("webgl", contextOptions);
@@ -28,7 +24,7 @@ if (!gl) {
 } else {
   let ocean;
   let width = 1, height = 1, quality = mobile ? 0.88 : 1;
-  let pointerX = 0, targetX = 0, pointerY = 0, targetY = 0;
+  let yaw = 0, targetYaw = 0, pitch = 0, targetPitch = 0;
   let dragging = false, lastX = 0, lastY = 0;
   let raf = 0, lastFrame = 0, sampleStart = 0, sampleFrames = 0;
   let lowPerformanceTime = 0, highPerformanceTime = 0;
@@ -47,14 +43,10 @@ if (!gl) {
     }
   };
 
-  const initRenderer = () => {
-    ocean = createOcean(gl);
-    resize();
-  };
+  const initRenderer = () => { ocean = createOcean(gl); resize(); };
 
-  try {
-    initRenderer();
-  } catch (err) {
+  try { initRenderer(); }
+  catch (err) {
     console.error("Ocean initialization failed:", err);
     loading.hidden = true;
     error.hidden = false;
@@ -62,23 +54,24 @@ if (!gl) {
   }
 
   if (ocean) {
-    const onPointerDown = event => {
+    canvas.addEventListener("pointerdown", event => {
       dragging = true;
       lastX = event.clientX;
       lastY = event.clientY;
       canvas.setPointerCapture?.(event.pointerId);
-    };
-    const onPointerMove = event => {
+    }, { passive: true });
+
+    canvas.addEventListener("pointermove", event => {
       if (!dragging) return;
-      targetX = Math.max(-1, Math.min(1, targetX + (event.clientX - lastX) / Math.max(1, innerWidth) * 1.5));
-      targetY = Math.max(-.18, Math.min(.18, targetY + (event.clientY - lastY) / Math.max(1, innerHeight) * .55));
+      // One screen-width horizontal drag rotates the camera through a full 360 degrees.
+      targetYaw += (event.clientX - lastX) / Math.max(1, innerWidth) * Math.PI * 2;
+      targetPitch = Math.max(-0.48, Math.min(0.48,
+        targetPitch + (event.clientY - lastY) / Math.max(1, innerHeight) * 1.25));
       lastX = event.clientX;
       lastY = event.clientY;
-    };
-    const stopDrag = () => { dragging = false; };
+    }, { passive: true });
 
-    canvas.addEventListener("pointerdown", onPointerDown, { passive: true });
-    canvas.addEventListener("pointermove", onPointerMove, { passive: true });
+    const stopDrag = () => { dragging = false; };
     canvas.addEventListener("pointerup", stopDrag, { passive: true });
     canvas.addEventListener("pointercancel", stopDrag, { passive: true });
     addEventListener("resize", resize, { passive: true });
@@ -88,29 +81,25 @@ if (!gl) {
       if (!running) return;
 
       if (now - lastFrame >= frameInterval - 1) {
-        const delta = lastFrame ? now - lastFrame : frameInterval;
         lastFrame = now;
-        pointerX += (targetX - pointerX) * .045;
-        pointerY += (targetY - pointerY) * .045;
-        ocean.draw(now / 1000, width, height, pointerX, pointerY);
+        // Smooth camera movement while keeping yaw unbounded for seamless full turns.
+        yaw += (targetYaw - yaw) * 0.12;
+        pitch += (targetPitch - pitch) * 0.10;
+        ocean.draw(now / 1000, width, height, yaw, pitch);
         sampleFrames++;
 
         if (!sampleStart) sampleStart = now;
         if (now - sampleStart >= 2500) {
           const fps = sampleFrames * 1000 / (now - sampleStart);
-          if (mobile && fps < 25 && quality > .68) {
-            lowPerformanceTime += 1;
-            highPerformanceTime = 0;
-            if (lowPerformanceTime >= 1) {
-              quality = Math.max(.68, quality - .10);
-              resize();
-              lowPerformanceTime = 0;
-            }
-          } else if (mobile && fps > 29 && quality < .98) {
-            highPerformanceTime += 1;
+          if (mobile && fps < 25 && quality > 0.68) {
+            quality = Math.max(0.68, quality - 0.10);
+            resize();
             lowPerformanceTime = 0;
+            highPerformanceTime = 0;
+          } else if (mobile && fps > 29 && quality < 0.98) {
+            highPerformanceTime++;
             if (highPerformanceTime >= 4) {
-              quality = Math.min(.98, quality + .05);
+              quality = Math.min(0.98, quality + 0.05);
               resize();
               highPerformanceTime = 0;
             }
@@ -123,10 +112,7 @@ if (!gl) {
     };
 
     const start = () => {
-      if (running && !raf) {
-        lastFrame = 0;
-        raf = requestAnimationFrame(frame);
-      }
+      if (running && !raf) { lastFrame = 0; raf = requestAnimationFrame(frame); }
     };
     const pause = () => {
       running = false;
