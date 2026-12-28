@@ -11,7 +11,7 @@ const targetFPS = reducedMotion ? 20 : (mobile ? 30 : 60);
 const frameInterval = 1000 / targetFPS;
 
 const contextOptions = {
-  alpha: false, antialias: false, depth: false, stencil: false,
+  alpha: false, antialias: false, depth: true, stencil: false,
   powerPreference: mobile ? "low-power" : "high-performance",
   premultipliedAlpha: false, preserveDrawingBuffer: false
 };
