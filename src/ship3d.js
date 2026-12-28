@@ -55,7 +55,7 @@ function geometry(){
  const section=(x,w)=>[[x, -.48,0],[x,-.27,w*.62],[x,.10,w],[x,.48,w*.88],[x,.48,-w*.88],[x,.10,-w],[x,-.27,-w*.62]];
  const hullColors=[[.25,.105,.047],[.34,.145,.062],[.39,.18,.078],[.29,.12,.05],[.29,.12,.05],[.39,.18,.078],[.34,.145,.062]];
  const rings=stations.map(([x,w])=>section(x,w));
- for(let s=0;s<rings.length-1;s++)for(let k=0;k<6;k++)quad(rings[s][k],rings[s+1][k],rings[s+1][k+1],rings[s][k+1],hullColors[Math.min(6,Math.floor(k*7/7))]);
+ for(let s=0;s<rings.length-1;s++)for(let k=0;k<7;k++){const n=(k+1)%7;quad(rings[s][k],rings[s+1][k],rings[s+1][n],rings[s][n],hullColors[Math.min(6,k)]);}
  // Deck and planked surface.
  quad([-2.75,.48,-.43],[2.75,.48,-.43],[2.75,.48,.43],[-2.75,.48,.43],[.47,.27,.12]);
  for(let x=-2.45;x<2.5;x+=.34)beam([x,.492,-.40],[x,.492,.40],.012,[.22,.10,.045]);
