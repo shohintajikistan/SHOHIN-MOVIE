@@ -22,10 +22,9 @@ float shipMask(vec2 uv,float horizon,float lookX){
  float m3=step(abs(q.x-.27),.018)*step(-.05,q.y)*step(q.y,1.22);
  ship=max(ship,max(m1,max(m2,m3)));
  // Cream canvas sails, triangular profiles.
- float sail1=step(q.y,.10)*step(.10,q.y)*step(q.y,1.10)*step(abs(q.x+.52*(q.y-.10)),.02);
- sail1=step(q.y,.10)*step(1.10,q.y)*step(abs(q.x+.25),.52*(q.y-.10)+.02);
- float sail2=step(q.y,.12)*step(1.28,q.y)*step(abs(q.x),.58*(q.y-.12)+.02);
- float sail3=step(q.y,.10)*step(.98,q.y)*step(abs(q.x-.27),.45*(q.y-.10)+.02);
+ float sail1=step(.10,q.y)*step(q.y,1.10)*step(abs(q.x+.25),.52*(q.y-.10)+.02);
+ float sail2=step(.12,q.y)*step(q.y,1.28)*step(abs(q.x),.58*(q.y-.12)+.02);
+ float sail3=step(.10,q.y)*step(q.y,.98)*step(abs(q.x-.27),.45*(q.y-.10)+.02);
  float sails=max(sail1,max(sail2,sail3));
  // Sails disappear outside the ship's narrow view cone.
  float visibility=1.0-smoothstep(.10,.20,abs(delta));
