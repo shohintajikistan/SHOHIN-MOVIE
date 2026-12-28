@@ -44,14 +44,27 @@ if (!gl) {
     }
   };
 
-  const initRenderer = () => { ocean = createOcean(gl); ship = createShipRenderer(gl); resize(); };
+  const initRenderer = () => {
+    const nextOcean = createOcean(gl);
+    const nextShip = createShipRenderer(gl);
+    ocean = nextOcean;
+    ship = nextShip;
+    resize();
+  };
 
   try { initRenderer(); }
   catch (err) {
     console.error("Ocean initialization failed:", err);
     loading.hidden = true;
     error.hidden = false;
-    error.textContent = "ОШИБКА ЗАПУСКА ГРАФИКИ";
+    const detail = err && err.message ? String(err.message) : String(err);
+    error.textContent = "ОШИБКА ГРАФИКИ: " + detail.slice(0, 180);
+    error.style.maxWidth = "92vw";
+    error.style.padding = "14px";
+    error.style.background = "rgba(0,0,0,.78)";
+    error.style.textAlign = "center";
+    error.style.letterSpacing = "normal";
+    error.style.fontSize = "13px";
   }
 
   if (ocean) {
