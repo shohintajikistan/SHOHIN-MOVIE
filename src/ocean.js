@@ -1,5 +1,50 @@
 const vertex = `
 attribute vec2 position;
+
+float shipMask(vec2 uv,float horizon,float lookX){
+ float bearing=0.0;
+ float delta=atan(sin(bearing-lookX),cos(bearing-lookX));
+ float sx=.5+delta/1.8;
+ float sy=horizon-.018;
+ vec2 q=vec2((uv.x-sx)*8.0,(uv.y-sy)*8.0);
+ float edge=.012;
+ // Long, raised wooden hull with a tapered bow and stern.
+ float halfWidth=mix(.58,.43,clamp((-q.y-.12)/.42,0.0,1.0));
+ float hull=step(-.53,q.y)*step(q.y,-.12)*step(abs(q.x),halfWidth);
+ float deck=step(abs(q.x),.53)*step(-.15,q.y)*step(q.y,-.045);
+ float ship= max(hull,deck);
+ // Raised forecastle and sterncastle.
+ ship=max(ship,step(abs(q.x+.43),.16)*step(q.y,-.01)*step(-q.y,.20));
+ ship=max(ship,step(abs(q.x-.42),.18)*step(q.y,-.01)*step(-q.y,.23));
+ // Three masts.
+ float m1=step(abs(q.x+.25),.018)*step(-.05,q.y)*step(q.y,1.35);
+ float m2=step(abs(q.x+.00),.018)*step(-.05,q.y)*step(q.y,1.55);
+ float m3=step(abs(q.x-.27),.018)*step(-.05,q.y)*step(q.y,1.22);
+ ship=max(ship,max(m1,max(m2,m3)));
+ // Cream canvas sails, triangular profiles.
+ float sail1=step(q.y,.10)*step(.10,q.y)*step(q.y,1.10)*step(abs(q.x+.52*(q.y-.10)),.02);
+ sail1=step(q.y,.10)*step(1.10,q.y)*step(abs(q.x+.25),.52*(q.y-.10)+.02);
+ float sail2=step(q.y,.12)*step(1.28,q.y)*step(abs(q.x),.58*(q.y-.12)+.02);
+ float sail3=step(q.y,.10)*step(.98,q.y)*step(abs(q.x-.27),.45*(q.y-.10)+.02);
+ float sails=max(sail1,max(sail2,sail3));
+ // Sails disappear outside the ship's narrow view cone.
+ float visibility=1.0-smoothstep(.10,.20,abs(delta));
+ ship*=visibility;
+ sails*=visibility;
+ // Dark wood hull, warm timber bands and pale sails.
+ vec3 wood=vec3(.19,.075,.035);
+ float plank=step(.5,fract((q.y+.5)*17.0));
+ wood=mix(wood,vec3(.31,.13,.055),plank*.30);
+ vec3 color=mix(vec3(.88,.79,.58),wood,ship);
+ color=mix(color,vec3(.83,.79,.66),sails);
+ float mask=max(ship,sails);
+ // Soft waterline shadow beneath the hull.
+ float shadow=exp(-abs(q.y+.53)*18.0)*exp(-q.x*q.x*2.0)*visibility;
+ vec3 result=mix(vec3(0.0),color,mask);
+ result=mix(result,vec3(.015,.035,.045),shadow*.30);
+ return result;
+}
+
 void main(){gl_Position=vec4(position,0.,1.);}
 `;
 
@@ -90,7 +135,7 @@ vec3 sea(vec2 uv){
 void main(){
  vec2 uv=gl_FragCoord.xy/resolution;
  float horizon=.535+lookY*.34;
- vec3 col=uv.y>horizon?sky(uv):sea(uv);
+ vec3 col=uv.y>horizon?sky(uv):sea(uv);\n vec3 ship=shipMask(uv,horizon,lookX);\n float shipVisible=max(ship.r,max(ship.g,ship.b));\n col=mix(col,ship,step(.001,shipVisible));
  float vignette=1.-smoothstep(.18,1.15,length((uv-.5)*vec2(.9,1.)));
  col*=.88+.12*vignette;
  gl_FragColor=vec4(col,1.);
