@@ -63,9 +63,9 @@ vec3 sea(vec2 uv){
  float sunX=.73+lookX*.08;
  float streak=exp(-pow((uv.x-sunX)*24.,2.))*exp(-depth*2.8);
  float glint=pow(max(dot(n,normalize(vec3(-.22,.3,1.))),0.),48.)*streak;
- float chop=noise(p*vec2(2.5,5.)+time*.35);
+ float chop=noise(p*vec2(2.5,5.)+vec2(time*.35));
  float crest=smoothstep(.27,.53,h+chop*.08)*smoothstep(.015,.13,depth);
- float foam=crest*(.25+.75*noise(p*5.+time*.7));
+ float foam=crest*(.25+.75*noise(p*5.+vec2(time*.7)));
  water=mix(water,vec3(.55,.73,.72),foam*.5);
  water+=vec3(.72,.83,.79)*(spec*.75+glint*.6);
  water+=vec3(.16,.3,.31)*fresnel;
