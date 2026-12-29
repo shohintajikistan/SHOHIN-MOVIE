@@ -3,6 +3,7 @@
 #include "gameplay/scene/ShipScene.hpp"
 #include "world/ocean/OceanState.hpp"
 #include <cstdint>
+#include <cstddef>
 #include <vector>
 #ifdef SHOHIN_WITH_FILAMENT
 #include <utils/Entity.h>
