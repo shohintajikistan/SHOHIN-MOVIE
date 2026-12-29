@@ -1,0 +1,41 @@
+name: SHOHIN Filament Material
+on:
+  push:
+    branches: [shohin-engine-foundation]
+    paths:
+      - "assets/materials/**"
+      - ".github/workflows/filament-material.yml"
+  pull_request:
+    paths:
+      - "assets/materials/**"
+      - ".github/workflows/filament-material.yml"
+  workflow_dispatch:
+
+jobs:
+  compile-material:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download pinned Filament tools
+        run: |
+          curl -L --fail --retry 3 \
+            https://github.com/google/filament/releases/download/v1.82.0/filament-v1.82.0-linux.tgz \
+            -o /tmp/filament-linux.tgz
+          mkdir -p /tmp/filament-sdk
+          tar -xzf /tmp/filament-linux.tgz -C /tmp/filament-sdk
+      - name: Compile mobile OpenGL material
+        run: |
+          MATC="$(find /tmp/filament-sdk -type f -name matc | head -n 1)"
+          test -n "$MATC"
+          chmod +x "$MATC"
+          mkdir -p build/materials
+          LD_LIBRARY_PATH="$(dirname "$MATC")/../lib:${LD_LIBRARY_PATH:-}" \
+            "$MATC" -a opengl -p mobile \
+            -o build/materials/shohin_surface.filamat \
+            assets/materials/shohin_surface.mat
+          test -s build/materials/shohin_surface.filamat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shohin-filament-material-v1.82.0
+          path: build/materials/shohin_surface.filamat
+          if-no-files-found: error
