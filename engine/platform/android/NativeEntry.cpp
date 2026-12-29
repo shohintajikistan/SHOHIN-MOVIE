@@ -1,13 +1,19 @@
 #if defined(__ANDROID__)
 #include <jni.h>
 #include <android/native_window.h>
+#include <cstddef>
+#include <cstdint>
 
 #if defined(SHOHIN_WITH_FILAMENT)
+#include "engine/core/Engine.hpp"
 #include "engine/renderer/FilamentRenderer.hpp"
+#include "world/ocean/OceanState.hpp"
 #include <memory>
 
 namespace {
 std::unique_ptr<shohin::FilamentRenderer> gRenderer;
+shohin::Engine gGameEngine;
+shohin::OceanState gOceanState;
 ANativeWindow* gWindow = nullptr;
 }
 
@@ -20,12 +26,23 @@ extern "C" bool shohin_naval_renderer_start(ANativeWindow* window) {
         ANativeWindow_release(window);
         return false;
     }
+    gGameEngine.initialize();
+    gOceanState = {};
+    gRenderer->setWorld(&gGameEngine.shipScene(), &gOceanState);
     gWindow = window;
     return true;
 }
 
+extern "C" bool shohin_naval_renderer_load_material(const void* bytes, std::size_t size) {
+    return gRenderer && gRenderer->loadMaterialPackage(bytes, size);
+}
+
 extern "C" void shohin_naval_renderer_frame() {
-    if (gRenderer) gRenderer->renderFrame();
+    if (gRenderer) {
+        gGameEngine.update(1.0F / 60.0F);
+        gOceanState.advance(1.0F / 60.0F);
+        gRenderer->renderFrame();
+    }
 }
 
 extern "C" void shohin_naval_renderer_resize(std::uint32_t width, std::uint32_t height) {
@@ -37,6 +54,7 @@ extern "C" void shohin_naval_renderer_stop() {
         gRenderer->shutdown();
         gRenderer.reset();
     }
+    gGameEngine.shutdown();
     if (gWindow) {
         ANativeWindow_release(gWindow);
         gWindow = nullptr;
