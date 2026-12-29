@@ -14,6 +14,7 @@ add_library(shohin_core
     gameplay/camera/OrbitCamera.cpp
     gameplay/controls/TouchInput.cpp
     gameplay/physics/ShipMotion.cpp
+    gameplay/scene/ShipScene.cpp
     ships/shared/ShipFactory.cpp
     world/ocean/OceanState.cpp
 )
