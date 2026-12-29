@@ -12,7 +12,7 @@
   and roughness values.
 
 ## Material package
-Compile the source using the `matc` executable from the same Filament SDK
+Compile the source using the `matc` executable from the pinned Filament v1.82.0 SDK
 version used by the app:
 
 ```sh
@@ -45,3 +45,8 @@ If `matc` is on PATH, configure/build the optional CMake target
 `FilamentRenderer::loadMaterialPackage` (or the Android bridge function)
 after renderer initialization. This source file is not itself a runtime
 material; Filament requires the compiled .filamat package.
+
+The `SHOHIN Filament Material` GitHub Actions workflow downloads the pinned
+v1.82.0 Linux tools, compiles the mobile OpenGL package, and publishes it as
+the `shohin-filament-material-v1.82.0` workflow artifact. Use the matching
+v1.82.0 Android native SDK for the app build.
