@@ -36,3 +36,12 @@ material-instance, transform and animated-ocean path, but an Android app must
 supply a valid ANativeWindow and the compiled material package. The CI core
 job does not compile Filament-enabled sources; run a build against the pinned
 Filament SDK before calling the native renderer device-verified.
+
+## Compile and pass the material
+`matc -a opengl -p mobile -o shohin_surface.filamat assets/materials/shohin_surface.mat`
+
+If `matc` is on PATH, configure/build the optional CMake target
+`shohin_materials`. Pass the compiled bytes to
+`FilamentRenderer::loadMaterialPackage` (or the Android bridge function)
+after renderer initialization. This source file is not itself a runtime
+material; Filament requires the compiled .filamat package.
