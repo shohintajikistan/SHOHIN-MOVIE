@@ -222,6 +222,8 @@ export function createFleetRenderer(gl) {
       const view=lookAt(eye,[0,0,0],[0,1,0]);
       const projection=perspective(0.78,w/Math.max(1,h),.1,160);
       gl.enable(gl.DEPTH_TEST);
+      gl.clearDepth(1.0);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.depthFunc(gl.LEQUAL);
       gl.depthMask(true);
       gl.enable(gl.CULL_FACE);
