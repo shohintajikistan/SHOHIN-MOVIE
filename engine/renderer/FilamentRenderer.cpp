@@ -16,6 +16,7 @@
 #include <filament/View.h>
 #include <backend/BufferDescriptor.h>
 #include <math/mat4.h>
+#include <math/quat.h>
 #include <math/vec3.h>
 #include <math/vec4.h>
 #include <utils/EntityManager.h>
@@ -34,7 +35,7 @@ struct GpuVertex { float px,py,pz,nx,ny,nz,u,v; };
 void freeGpuBuffer(void* data, std::size_t, void*) {
     delete[] static_cast<std::uint8_t*>(data);
 }
-filament::backend::BufferDescriptor makeBuffer(const void* source, std::size_t size) {
+filament::BufferDescriptor makeBuffer(const void* source, std::size_t size) {
     auto* copy = new std::uint8_t[size];
     std::memcpy(copy, source, size);
     return {copy, size, freeGpuBuffer};
@@ -61,9 +62,9 @@ void setTransform(filament::Engine& engine, utils::Entity entity,
     const auto instance = manager.getInstance(entity);
     if (!instance) return;
     const float radians = transform.headingDegrees * 0.01745329251994329577F;
+    const mat4f rotation{quatf::fromAxisAngle(float3{0.0f,1.0f,0.0f}, radians)};
     const mat4f matrix = mat4f::translation(float3{transform.position.x, transform.position.y, transform.position.z})
-        * mat4f::rotation(radians, float3{0.0f,1.0f,0.0f})
-        * mat4f::scaling(float3{transform.scale,transform.scale,transform.scale});
+        * rotation * mat4f::scaling(float3{transform.scale,transform.scale,transform.scale});
     manager.setTransform(instance, matrix);
 }
 }
@@ -271,7 +272,7 @@ void FilamentRenderer::updateOceanVertices(float time) {
         const float dz=-0.13F*0.092F*std::sin(az)+0.055F*0.035F*std::cos((px+pz)*0.035F-time*0.48F);
         const float inv=1.0F/std::sqrt(dx*dx+1.0F+dz*dz);
         const std::size_t k=(static_cast<std::size_t>(z)*side+x)*8;
-        oceanVertexData_[k]=px; oceanVertexData_[k+1]=-0.55F+wave; oceanVertexData_[k+2]=pz;
+        oceanVertexData_[k]=px; oceanVertexData_[k+1]=-0.02F+wave; oceanVertexData_[k+2]=pz;
         oceanVertexData_[k+3]=-dx*inv; oceanVertexData_[k+4]=inv; oceanVertexData_[k+5]=-dz*inv;
         oceanVertexData_[k+6]=static_cast<float>(x)/OCEAN_SEGMENTS*8.0F;
         oceanVertexData_[k+7]=static_cast<float>(z)/OCEAN_SEGMENTS*8.0F;
