@@ -239,8 +239,8 @@ bool FilamentRenderer::createOceanGeometry() {
         .bufferCount(1)
         .attribute(filament::VertexAttribute::POSITION,0,filament::VertexBuffer::AttributeType::FLOAT3,
                    offsetof(GpuVertex,px),sizeof(GpuVertex))
-        .attribute(filament::VertexAttribute::NORMAL,0,filament::VertexBuffer::AttributeType::FLOAT3,
-                   offsetof(GpuVertex,nx),sizeof(GpuVertex))
+        .attribute(filament::VertexAttribute::TANGENTS,0,filament::VertexBuffer::AttributeType::FLOAT4,
+                   offsetof(GpuVertex,tx),sizeof(GpuVertex))
         .attribute(filament::VertexAttribute::UV0,0,filament::VertexBuffer::AttributeType::FLOAT2,
                    offsetof(GpuVertex,u),sizeof(GpuVertex))
         .build(*engine_);
@@ -258,7 +258,7 @@ bool FilamentRenderer::createOceanGeometry() {
         .geometry(0,filament::RenderableManager::PrimitiveType::TRIANGLES,oceanVertexBuffer_,oceanIndexBuffer_,0,oceanIndices_.size())
         .castShadows(false).receiveShadows(true)
         .build(*engine_,entity);
-    if(result!=filament::RenderableManager::Success) {
+    if(result!=filament::RenderableManager::Builder::Success) {
         utils::EntityManager::get().destroy(entity);
         return false;
     }
