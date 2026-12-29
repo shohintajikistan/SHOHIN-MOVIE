@@ -37,4 +37,5 @@ jobs:
           ARGS=()
           for dir in "${INCLUDE_DIRS[@]}"; do ARGS+=("-I$dir"); done
           c++ -std=c++20 -DSHOHIN_WITH_FILAMENT=1 -Wall -Wextra -Werror=return-type \
-            "${ARGS[@]}" -I. -fsyntax-only engine/renderer/FilamentRenderer.cpp
+            "${ARGS[@]}" -I. -c engine/renderer/FilamentRenderer.cpp -o /tmp/shohin-filament-renderer.o
+          test -s /tmp/shohin-filament-renderer.o
