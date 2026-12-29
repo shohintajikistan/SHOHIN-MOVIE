@@ -14,6 +14,12 @@ int main(){
  const auto carrier=shohin::buildShip(shohin::ShipClass::AircraftCarrier);
  const auto submarine=shohin::buildShip(shohin::ShipClass::Submarine);
  assert(battleship.isValid()&&destroyer.isValid()&&carrier.isValid()&&submarine.isValid());
+ assert(battleship.normals.size()==battleship.vertices.size());
+ assert(carrier.texcoords.size()==carrier.vertices.size());
+ shohin::Engine fleetEngine; fleetEngine.initialize();
+ assert(fleetEngine.shipScene().activeShipCount()==4);
+ for(const auto& ship:fleetEngine.shipScene().ships()) assert(ship.mesh.isValid());
+ fleetEngine.update(1.0F/60.0F); fleetEngine.shutdown();
  assert(battleship.vertices.size()>carrier.vertices.size()/2);
  assert(carrier.name.find("Carrier")!=std::string::npos);
  assert(submarine.name.find("Submarine")!=std::string::npos);
