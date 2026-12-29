@@ -1,0 +1,1 @@
+Shared ship data, materials, damage and interfaces.
