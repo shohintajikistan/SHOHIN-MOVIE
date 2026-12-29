@@ -14,6 +14,7 @@
 #include <filament/TransformManager.h>
 #include <filament/VertexBuffer.h>
 #include <filament/View.h>
+#include <filament/Viewport.h>
 #include <backend/BufferDescriptor.h>
 #include <math/mat4.h>
 #include <math/quat.h>
@@ -31,7 +32,12 @@ namespace {
 constexpr std::size_t MATERIAL_COUNT = 9;
 constexpr std::uint32_t OCEAN_SEGMENTS = 72;
 constexpr float OCEAN_HALF_SIZE = 150.0F;
-struct GpuVertex { float px,py,pz,nx,ny,nz,u,v; };
+struct GpuVertex { float px,py,pz,tx,ty,tz,tw,u,v; };
+filament::math::quatf tangentFrame(float nx, float ny, float nz) {
+    using namespace filament::math;
+    const float3 normal = normalize(float3{nx, ny, nz});
+    return quatf::fromDirectedRotation(float3{0.0f, 0.0f, 1.0f}, normal);
+}
 void freeGpuBuffer(void* data, std::size_t, void*) {
     delete[] static_cast<std::uint8_t*>(data);
 }
@@ -93,7 +99,7 @@ bool FilamentRenderer::initialize(void* nativeWindow) {
     const auto lightResult = filament::LightManager::Builder(filament::LightManager::Type::SUN)
         .color({1.0f, 0.91f, 0.78f}).intensity(105000.0f)
         .direction({-0.35f, -1.0f, -0.22f}).castShadows(true).build(*engine_, sunEntity_);
-    if (lightResult != filament::LightManager::Success) {
+    if (lightResult != filament::LightManager::Builder::Success) {
         utils::EntityManager::get().destroy(sunEntity_);
         sunEntity_.clear();
         shutdown();
@@ -103,7 +109,7 @@ bool FilamentRenderer::initialize(void* nativeWindow) {
     scene_->setSkybox(skybox_);
     view_->setScene(scene_);
     view_->setCamera(camera_);
-    view_->setViewport({0, 0, width_, height_});
+    view_->setViewport(filament::Viewport{0, 0, width_, height_});
     return true;
 }
 
@@ -154,14 +160,15 @@ bool FilamentRenderer::createShipGeometry(const ShipInstance& ship, std::size_t 
     vertices.reserve(mesh.vertices.size());
     for (std::size_t i=0; i<mesh.vertices.size(); ++i) {
         const auto& p=mesh.vertices[i]; const auto& n=mesh.normals[i]; const auto& uv=mesh.texcoords[i];
-        vertices.push_back({p.x,p.y,p.z,n.x,n.y,n.z,uv.x,uv.y});
+        const auto tangent = tangentFrame(n.x, n.y, n.z);
+        vertices.push_back({p.x,p.y,p.z,tangent.x,tangent.y,tangent.z,tangent.w,uv.x,uv.y});
     }
     auto* vb = filament::VertexBuffer::Builder().vertexCount(static_cast<std::uint32_t>(vertices.size()))
         .bufferCount(1)
         .attribute(filament::VertexAttribute::POSITION,0,filament::VertexBuffer::AttributeType::FLOAT3,
                    offsetof(GpuVertex,px),sizeof(GpuVertex))
-        .attribute(filament::VertexAttribute::NORMAL,0,filament::VertexBuffer::AttributeType::FLOAT3,
-                   offsetof(GpuVertex,nx),sizeof(GpuVertex))
+        .attribute(filament::VertexAttribute::TANGENTS,0,filament::VertexBuffer::AttributeType::FLOAT4,
+                   offsetof(GpuVertex,tx),sizeof(GpuVertex))
         .attribute(filament::VertexAttribute::UV0,0,filament::VertexBuffer::AttributeType::FLOAT2,
                    offsetof(GpuVertex,u),sizeof(GpuVertex))
         .build(*engine_);
@@ -193,7 +200,7 @@ bool FilamentRenderer::createShipGeometry(const ShipInstance& ship, std::size_t 
             .geometry(0,filament::RenderableManager::PrimitiveType::TRIANGLES,vb,ib,0,indices.size())
             .castShadows(true).receiveShadows(true)
             .build(*engine_,entity);
-        if (result!=filament::RenderableManager::Success) {
+        if (result!=filament::RenderableManager::Builder::Success) {
             utils::EntityManager::get().destroy(entity);
             return false;
         }
@@ -223,8 +230,9 @@ bool FilamentRenderer::createOceanGeometry() {
     std::vector<GpuVertex> vertices(side*side);
     for(std::size_t i=0;i<vertices.size();++i) {
         const auto k=i*8;
+        const auto tangent = tangentFrame(oceanVertexData_[k+3], oceanVertexData_[k+4], oceanVertexData_[k+5]);
         vertices[i]={oceanVertexData_[k],oceanVertexData_[k+1],oceanVertexData_[k+2],
-                     oceanVertexData_[k+3],oceanVertexData_[k+4],oceanVertexData_[k+5],
+                     tangent.x,tangent.y,tangent.z,tangent.w,
                      oceanVertexData_[k+6],oceanVertexData_[k+7]};
     }
     oceanVertexBuffer_=filament::VertexBuffer::Builder().vertexCount(static_cast<std::uint32_t>(vertices.size()))
@@ -293,8 +301,9 @@ void FilamentRenderer::updateWorld() {
         std::vector<GpuVertex> vertices(count);
         for(std::size_t i=0;i<count;++i) {
             const auto k=i*8;
+            const auto tangent = tangentFrame(oceanVertexData_[k+3], oceanVertexData_[k+4], oceanVertexData_[k+5]);
             vertices[i]={oceanVertexData_[k],oceanVertexData_[k+1],oceanVertexData_[k+2],
-                         oceanVertexData_[k+3],oceanVertexData_[k+4],oceanVertexData_[k+5],
+                         tangent.x,tangent.y,tangent.z,tangent.w,
                          oceanVertexData_[k+6],oceanVertexData_[k+7]};
         }
         oceanVertexBuffer_->setBufferAt(*engine_,0,makeBuffer(vertices.data(),vertices.size()*sizeof(GpuVertex)));
