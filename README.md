@@ -1,18 +1,19 @@
-# SHOHIN NAVAL WAR — Ocean Prototype
+# SHOHIN NAVAL WAR — SHOHIN ENGINE
 
-Первый этап новой браузерной игры о старинных парусных боевых кораблях.
+Native C++20 engine foundation for the naval game. The previous browser ocean prototype is preserved on the `main` branch; this development branch starts the native architecture without deleting it.
 
-## Сейчас
-- Процедурный анимированный океан на WebGL fragment shader.
-- Слои волн, солнечные блики, отражения, лёгкая пена и атмосферный горизонт.
-- Перетаскивание пальцем/мышью меняет направление обзора.
-- Без внешних библиотек, API-ключей и платных сервисов.
-- Ограничение pixel ratio для более лёгкой работы на Android.
+## Current milestone
+- Modular C++20 core and CMake build.
+- Camera orbit, touch-input data, basic ship motion and ocean state modules.
+- Memory-budget helper and lightweight tests.
+- Optional Google Filament adapter switch; the Filament SDK still needs to be pinned and integrated.
+- Android NDK entry point scaffold; not yet a launchable APK.
 
-## Запуск
-Откройте GitHub Pages для репозитория или запустите локальный статический сервер из корня проекта. Так как используется ES module, открытие файла напрямую через `file://` может быть ограничено браузером.
+## Build core
+```sh
+cmake -S . -B build -DSHOHIN_WITH_FILAMENT=OFF
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
 
-## Следующие этапы
-1. Настроить масштаб волн и камеру.
-2. Добавить модели деревянных кораблей.
-3. Добавить бортовые пушки, ядра, дым, повреждения и победу/поражение.
+See [docs/ENGINE_README.md](docs/ENGINE_README.md) for the roadmap and device optimization plan.
