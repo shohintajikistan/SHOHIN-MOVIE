@@ -1,13 +1,34 @@
-# SHOHIN NAVAL WAR — SHOHIN ENGINE
-C++20 modular foundation targeting Android first. The existing GitHub Pages prototype remains untouched on main.
+# SHOHIN ENGINE — Native foundation
 
-## Build the dependency-free core
-```sh
-cmake -S . -B build -DSHOHIN_WITH_FILAMENT=OFF
-cmake --build build
-ctest --test-dir build --output-on-failure
-```
+## Architecture
+The engine is C++20. Filament is the rendering backend, not the game engine itself.
+The core owns scene state, camera, touch input, ship motion, memory budgets and
+resource lifetime. Android and WebAssembly are separate platform targets.
 
-The ship module now builds procedural starter geometry for battleship, destroyer, aircraft carrier and submarine, including normals, UV coordinates, material groups, deck markings, turrets, barrels, rails and sensor masts. `Engine::initialize()` creates a four-ship `ShipScene`; the scene is exposed to the renderer layer and covered by core tests. These are procedural low-poly meshes, not authored photorealistic ship assets.\n\nGoogle Filament is an optional adapter until its SDK/package is pinned. The current `FilamentRenderer` remains a placeholder, so the new fleet is registered in the engine scene but is not yet drawn on screen. This milestone does not yet produce a playable 3D game or APK. This milestone is a native code foundation, not yet a playable 3D game or APK.
+## Renderer milestone
+The optional Filament adapter now creates and owns a native-window SwapChain,
+Renderer, Scene, View, Camera, a starter blue skybox and directional sun light.
+The caller must initialize it with a valid native window, call resize on surface
+changes, call renderFrame from the render thread, and shut it down before releasing
+the native window.
 
-Performance plan for Helio G99: LOD, frustum culling, GPU instancing, ASTC with fallback, lazy asset streaming, object pools, adaptive resolution and profiling-led occlusion culling.
+The renderer is not yet a complete game view: ship meshes are still CPU-side
+procedural data and have not been uploaded as Filament VertexBuffer /
+IndexBuffer resources. PBR materials, ocean rendering, Android Activity /
+Surface wiring, and the separate WASM target remain future milestones.
+
+## Build
+The core CI deliberately builds without Filament so platform-independent game
+logic can be tested without downloading the SDK:
+`cmake -S . -B build -DSHOHIN_WITH_FILAMENT=OFF`
+`cmake --build build`
+`ctest --test-dir build --output-on-failure`
+
+For the native adapter, install a matching Filament C++ SDK package and enable
+SHOHIN_WITH_FILAMENT. Runtime libraries and matc must come from the same release.
+
+## Android performance plan
+Target the Helio G99 class of devices with measured budgets: frustum culling,
+mesh LOD, instancing, compressed textures, lazy asset streaming, pooled transient
+objects, adaptive render resolution and frame pacing. Do not enable expensive
+screen-space effects until device profiling shows adequate headroom.
