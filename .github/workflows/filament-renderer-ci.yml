@@ -1,0 +1,40 @@
+name: SHOHIN Filament Renderer Compile
+on:
+  push:
+    branches: [shohin-engine-foundation]
+    paths:
+      - "engine/renderer/**"
+      - "ships/**"
+      - "gameplay/scene/**"
+      - "world/ocean/**"
+      - ".github/workflows/filament-renderer-ci.yml"
+  pull_request:
+    paths:
+      - "engine/renderer/**"
+      - "ships/**"
+      - "gameplay/scene/**"
+      - "world/ocean/**"
+      - ".github/workflows/filament-renderer-ci.yml"
+  workflow_dispatch:
+
+jobs:
+  compile-renderer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download pinned Filament SDK
+        run: |
+          curl -L --fail --retry 3 \
+            https://github.com/google/filament/releases/download/v1.82.0/filament-v1.82.0-linux.tgz \
+            -o /tmp/filament-linux.tgz
+          mkdir -p /tmp/filament-sdk
+          tar -xzf /tmp/filament-linux.tgz -C /tmp/filament-sdk
+      - name: Compile renderer against real Filament headers
+        shell: bash
+        run: |
+          mapfile -t INCLUDE_DIRS < <(find /tmp/filament-sdk -type d -name include)
+          test ${#INCLUDE_DIRS[@]} -gt 0
+          ARGS=()
+          for dir in "${INCLUDE_DIRS[@]}"; do ARGS+=("-I$dir"); done
+          c++ -std=c++20 -DSHOHIN_WITH_FILAMENT=1 -Wall -Wextra -Werror=return-type \
+            "${ARGS[@]}" -I. -fsyntax-only engine/renderer/FilamentRenderer.cpp
