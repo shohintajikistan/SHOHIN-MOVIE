@@ -1,0 +1,1 @@
+CMake toolchain helpers and pinned third-party dependency configuration will live here.
