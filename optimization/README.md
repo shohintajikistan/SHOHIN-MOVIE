@@ -1,0 +1,1 @@
+Target Helio G99-class Android devices. Profile before tuning. Planned systems: LOD, frustum culling, GPU instancing, ASTC with fallback formats, lazy streaming, object pools, adaptive resolution and frame pacing. Enable occlusion culling only when profiling proves useful.
