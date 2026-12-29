@@ -14,6 +14,7 @@ add_library(shohin_core
     gameplay/camera/OrbitCamera.cpp
     gameplay/controls/TouchInput.cpp
     gameplay/physics/ShipMotion.cpp
+    ships/shared/ShipFactory.cpp
     world/ocean/OceanState.cpp
 )
 target_include_directories(shohin_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
