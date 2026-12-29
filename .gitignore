@@ -1,0 +1,14 @@
+/build/
+/cmake-build-*/
+/.externalNativeBuild/
+/.cxx/
+/.gradle/
+/.idea/
+*.o
+*.a
+*.so
+*.apk
+*.aab
+*.wasm
+*.map
+.DS_Store
