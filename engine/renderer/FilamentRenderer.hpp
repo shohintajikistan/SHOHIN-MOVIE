@@ -1,8 +1,8 @@
 #pragma once
 #include "engine/renderer/Renderer.hpp"
 #include <cstdint>
-#include <utils/Entity.h>
 #ifdef SHOHIN_WITH_FILAMENT
+#include <utils/Entity.h>
 namespace filament { class Engine; class Renderer; class SwapChain; class Scene; class View; class Camera; class Skybox; }
 namespace shohin {
 class FilamentRenderer final : public Renderer {
