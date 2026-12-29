@@ -4,37 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#061b31">
-<title>SHOHIN NAVAL WAR</title>
+<title>SHOHIN NAVAL WAR — Sea Trial</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <main id="game">
-  <canvas id="ocean" aria-label="Панорамный океан с обзором на 360 градусов"></canvas>
-  <div id="loading">ЗАГРУЗКА ГРАФИКИ…</div>
-  <div id="error" hidden></div>
+ <canvas id="ocean" aria-label="SHOHIN NAVAL WAR: океан, корабли и острова с обзором на 360 градусов"></canvas>
+ <header class="hud"><strong>SHOHIN <span>NAVAL WAR</span></strong><small>SEA TRIAL · 360°</small></header>
+ <div class="hint">Проведи пальцем по экрану — вращай обзор</div>
+ <div id="loading">ЗАГРУЗКА МОРСКОГО МИРА…</div>
+ <div id="error" hidden></div>
 </main>
 <script>
-(() => {
-  const loading = document.getElementById("loading");
-  const error = document.getElementById("error");
-  const report = (message) => {
-    loading.hidden = true;
-    error.hidden = false;
-    error.textContent = "НЕ УДАЛОСЬ ЗАПУСТИТЬ ИГРУ: " + message;
-    error.style.cssText = "position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:92%;padding:16px;background:rgba(0,0,0,.86);color:#fff;text-align:center;font:14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere;border:1px solid #8baab8;border-radius:10px";
-  };
-  window.addEventListener("error", event => {
-    report(event.message || "Ошибка загрузки JavaScript. Обнови страницу.");
-  });
-  window.addEventListener("unhandledrejection", event => {
-    report(event.reason && event.reason.message ? event.reason.message : "Ошибка запуска модуля.");
-  });
-  window.setTimeout(() => {
-    if (loading && !loading.hidden && !loading.classList.contains("hide")) {
-      report("Графический модуль не ответил за 8 секунд. Проверь интернет и обнови страницу.");
-    }
-  }, 8000);
-})();
+window.addEventListener("error",e=>{const n=document.querySelector("#error");if(n){n.hidden=false;n.textContent="ОШИБКА: "+(e.message||"неизвестная ошибка");}});
 </script>
 <script type="module" src="src/main.js"></script>
 </body>
