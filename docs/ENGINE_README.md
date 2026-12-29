@@ -32,3 +32,13 @@ Target the Helio G99 class of devices with measured budgets: frustum culling,
 mesh LOD, instancing, compressed textures, lazy asset streaming, pooled transient
 objects, adaptive render resolution and frame pacing. Do not enable expensive
 screen-space effects until device profiling shows adequate headroom.
+
+## Ship and ocean renderer
+FilamentRenderer uploads the procedural ShipScene meshes to GPU buffers,
+groups triangles by ShipMaterial, binds per-part lit material instances, and
+applies ship transforms through TransformManager. A dynamic 72 x 72 grid
+updates wave height and normals each frame. The surface material source is
+`assets/materials/shohin_surface.mat`; if `matc` is on PATH, CMake exposes
+the `shohin_materials` target to compile it for the Android OpenGL backend.
+The Android native bridge accepts the compiled package through
+`shohin_naval_renderer_load_material(bytes, size)`.
