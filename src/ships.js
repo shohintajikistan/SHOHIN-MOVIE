@@ -34,7 +34,7 @@ void main() {
 
 function shader(gl,type,source) {
   const s=gl.createShader(type);
-  if(!s) throw new Error("Не удалось создать шейдер древнего корабля");
+  if(!s) throw new Error("Не удалось создать шейдер пиратского галеона");
   gl.shaderSource(s,source); gl.compileShader(s);
   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) {
     const message=gl.getShaderInfoLog(s)||"Ошибка шейдера";
@@ -96,75 +96,111 @@ function buildMesh(build) {
 const wood=[.34,.17,.075],woodLight=[.52,.29,.12],woodDark=[.19,.095,.045];
 const deck=[.56,.36,.18],gold=[.82,.62,.25],sail=[.83,.75,.55],sailShade=[.68,.27,.12],rope=[.25,.17,.10];
 
-function triremeMesh() {
+function pirateGalleonMesh() {
   return buildMesh(({tri,quad,box,beam,cylinder})=>{
-    // Long, raised wooden hull with pointed bow and stern.
-    const bow=-8.2,stern=7.1;
-    const keel=[-7.8,.18,0], bowTop=[-8.0,1.12,0], sternTop=[6.8,1.05,0];
-    const port=[[-6.9,1.02,-1.15],[-5.4,1.05,-1.48],[4.8,1.02,-1.35],[6.6,1.0,-.72]];
-    const star=[[-6.9,1.02,1.15],[-5.4,1.05,1.48],[4.8,1.02,1.35],[6.6,1.0,.72]];
-    for(let i=0;i<3;i++){
-      tri(keel,port[i],port[i+1],i%2?wood:woodDark);
-      tri(keel,star[i+1],star[i],i%2?wood:woodDark);
-      quad(port[i],port[i+1],star[i+1],star[i],woodLight);
+    const hullDark=[.105,.075,.065],hullMid=[.22,.12,.075],hullLight=[.34,.19,.105];
+    const deck=[.38,.24,.14],black=[.035,.045,.052],blackLit=[.09,.10,.105];
+    const red=[.32,.055,.045],gold=[.72,.48,.17],iron=[.18,.20,.21],rope=[.19,.14,.10];
+    // Broad, deep ocean-going hull: tapered bow and raised stern.
+    const keel=[-8.0,.18,0],bow=[-8.45,1.42,0],stern=[7.2,1.45,0];
+    const port=[[-7.2,1.15,-1.05],[-5.6,1.28,-1.55],[-2.5,1.35,-1.78],[3.8,1.30,-1.62],[6.5,1.48,-1.12]];
+    const star=port.map(p=>[p[0],p[1],-p[2]]);
+    for(let i=0;i<port.length-1;i++){
+      tri(keel,port[i],port[i+1],i%2?hullMid:hullDark);
+      tri(keel,star[i+1],star[i],i%2?hullMid:hullDark);
+      quad(port[i],port[i+1],star[i+1],star[i],i%2?hullLight:hullMid);
     }
-    tri(keel,bowTop,port[0],wood);tri(keel,star[0],bowTop,wood);
-    tri(keel,port[3],sternTop,woodDark);tri(keel,sternTop,star[3],woodDark);
-    // Plank bands along both sides.
-    for(let row=0;row<4;row++){
-      const y=.36+row*.16, z=1.02-row*.045;
-      beam([-6.9,y,-z],[6.1,y,-z],.055,row%2?woodLight:wood);
-      beam([-6.9,y,z],[6.1,y,z],.055,row%2?woodLight:wood);
+    tri(keel,bow,port[0],hullMid);tri(keel,star[0],bow,hullMid);
+    tri(keel,port[4],stern,hullDark);tri(keel,stern,star[4],hullDark);
+    // Layered hull planks and decorative gold wale.
+    for(let row=0;row<5;row++){
+      const y=.42+row*.17,z=1.35-row*.035;
+      beam([-7.1,y,-z],[6.6,y,-z],.065,row%2?hullLight:hullMid);
+      beam([-7.1,y,z],[6.6,y,z],.065,row%2?hullLight:hullMid);
     }
-    // Deck, gunwale and central walking platform.
-    box(-.1,1.08,0,12.8,.16,1.95,deck);
-    beam([-6.8,1.2,-1.25],[6.4,1.2,-.8],.09,woodLight);
-    beam([-6.8,1.2,1.25],[6.4,1.2,.8],.09,woodLight);
-    for(let i=0;i<13;i++){
-      const x=-5.8+i*.92;
-      box(x,1.30,0,.12,.20,1.72,i%2?woodLight:wood);
+    beam([-6.7,.88,-1.52],[6.3,1.08,-1.25],.045,gold);
+    beam([-6.7,.88,1.52],[6.3,1.08,1.25],.045,gold);
+    // Main deck with planks.
+    box(-.2,1.38,0,13.4,.20,2.45,deck);
+    for(let i=0;i<25;i++){
+      const x=-6.45+i*.52;
+      beam([x,1.50,-1.12],[x,1.50,1.12],.035,i%2?hullLight:hullMid);
     }
-    // Bronze ram at the bow.
-    beam([-7.9,.58,0],[-9.35,.38,0],.22,gold);
-    const ramTip=[-9.48,.34,0];
-    tri([-9.1,.58,-.18],ramTip,[-9.1,.58,.18],gold);
-    // Raised stern ornament and steering oar.
-    beam([6.2,1.05,0],[7.2,2.5,0],.12,woodLight);
-    beam([6.9,2.35,0],[7.65,2.55,0],.10,gold);
-    beam([6.3,.9,1.1],[7.8,.45,1.9],.12,woodDark);
-    // Three banks of long oars, fourteen per side, low polygon count.
-    for(let i=0;i<14;i++){
-      const x=-6.1+i*.88;
-      for(let side of [-1,1]){
-        for(let level=0;level<3;level++){
-          const y=.58+level*.23, z=side*(1.12+level*.22);
-          const end=[x+(level-1)*.12,y-.25,side*(3.25+level*.42)];
-          beam([x,y,z],end,.045,level===2?woodLight:wood);
-          beam([end[0]-.20,end[1]-.035,end[2]],[end[0]+.20,end[1]-.035,end[2]],.07,woodLight);
-        }
+    // Raised stern castle, quarterdeck and captain's cabin.
+    box(5.25,2.15,0,3.0,1.55,2.25,hullDark);
+    box(5.05,3.05,0,3.25,.28,2.35,deck);
+    box(5.65,3.65,0,2.15,1.0,1.85,hullMid);
+    box(5.75,4.22,0,2.35,.16,2.0,deck);
+    for(let side of [-1,1]){
+      for(let i=0;i<3;i++){
+        box(4.55+i*.65,3.45,side*1.0,.34,.28,.08,black);
+        beam([4.45+i*.65,3.45,side*1.08],[4.85+i*.65,3.45,side*1.08],.035,gold);
       }
+      // Stern gallery rails and carved supports.
+      beam([3.9,3.35,side*1.22],[6.75,3.35,side*1.22],.07,gold);
+      for(let i=0;i<6;i++)beam([4.0+i*.5,3.05,side*1.18],[4.0+i*.5,3.35,side*1.22],.045,hullLight);
     }
-    // Mast, cross-yard, rigging and a warm ochre square sail.
-    cylinder(-.6,1.16,0,.15,7.7,woodDark,9);
-    beam([-3.0,8.1,0],[2.0,8.1,0],.085,woodLight);
-    const A=[-2.65,7.9,.035],B=[1.65,7.9,.035],C=[1.65,3.15,.035],D=[-2.65,3.15,.035];
-    quad(A,B,C,D,sail);
-    quad([A[0],A[1],-.035],[D[0],D[1],-.035],[C[0],C[1],-.035],[B[0],B[1],-.035],sail);
-    // Red vertical cloth bands, visible on both sides.
-    for(let i=0;i<4;i++){
-      const x=-2.05+i*.95;
-      quad([x,7.75,.045],[x+.20,7.75,.045],[x+.20,3.28,.045],[x,3.28,.045],sailShade);
-      quad([x,7.75,-.045],[x,3.28,-.045],[x+.20,3.28,-.045],[x+.20,7.75,-.045],sailShade);
+    // Bow forecastle and long bowsprit.
+    box(-6.2,1.85,0,1.8,.75,1.7,hullMid);
+    beam([-7.4,1.55,0],[-11.1,2.55,0],.13,hullLight);
+    beam([-10.8,2.48,0],[-11.6,2.7,0],.08,gold);
+    // Three tall masts with yards, full dark sails, red weathered panels.
+    const masts=[{x:-3.9,h:7.9,w:3.7,b:3.3},{x:.25,h:10.0,w:4.5,b:4.4},{x:4.0,h:8.1,w:3.2,b:3.0}];
+    for(let mi=0;mi<masts.length;mi++){
+      const m=masts[mi],base=1.48;
+      cylinder(m.x,base,0,.17,m.h-base,mi===1?hullDark:hullMid,10);
+      beam([m.x-m.w*.58,m.h,0],[m.x+m.w*.58,m.h,0],.09,hullLight);
+      const top=m.h-.28,bottom=m.h-m.b;
+      const left=m.x-m.w*.48,right=m.x+m.w*.48;
+      const front=[[left,top,.055],[right,top,.055],[right-.12,bottom,.055],[left+.12,bottom,.055]];
+      quad(front[0],front[1],front[2],front[3],black);
+      quad([left,top,-.055],[left+.12,bottom,-.055],[right-.12,bottom,-.055],[right,top,-.055],black);
+      // Faded red vertical strips and ragged lower edge.
+      for(let k=0;k<3;k++){
+        const sx=left+.35+k*(m.w*.29);
+        quad([sx,top,.07],[sx+.18,top,.07],[sx+.12,bottom+.18,.07],[sx-.02,bottom+.38,.07],mi===1?red:blackLit);
+        quad([sx,top,-.07],[sx-.02,bottom+.38,-.07],[sx+.12,bottom+.18,-.07],[sx+.18,top,-.07],mi===1?red:blackLit);
+      }
+      for(let k=0;k<6;k++){
+        const x=left+k*(m.w/5);
+        beam([x,top,0],[x+(k%2?.10:-.08),bottom-.18-(k%3)*.12,0],.018,rope);
+      }
+      beam([m.x,top+.05,0],[m.x,base+.25,0],.025,rope);
+      beam([left,top,0],[m.x,base+.35,0],.025,rope);
+      beam([right,top,0],[m.x,base+.35,0],.025,rope);
+      // Small crow's nest on each mast.
+      cylinder(m.x,m.h+.12,0,.36,.22,hullDark,8);
+      beam([m.x-.38,m.h+.1,0],[m.x+.38,m.h+.1,0],.045,gold);
     }
-    beam([-3.0,8.1,0],[-.6,1.35,0],.025,rope);
-    beam([2.0,8.1,0],[-.6,1.35,0],.025,rope);
-    beam([-2.65,3.15,0],[-.6,1.35,0],.025,rope);
-    // Small shield line along the gunwales.
-    for(let i=0;i<11;i++){
-      const x=-5.6+i*1.0;
+    // Fore-and-aft rigging, stays and ratlines.
+    for(const x of [-3.9,.25,4.0]){
+      beam([x,9.7,0],[-8.7,1.65,0],.025,rope);
+      beam([x,9.7,0],[7.1,3.9,0],.025,rope);
+    }
+    beam([-3.9,7.5,0],[-11.0,2.5,0],.03,rope);
+    // Rows of cannon ports and short iron cannon barrels on both sides.
+    for(let i=0;i<7;i++){
+      const x=-4.9+i*1.55;
       for(const side of [-1,1]){
-        cylinder(x,1.26,side*.92,.20,.34,i%3===0?gold:woodDark,8);
+        const z=side*1.49;
+        box(x,1.22,z,.62,.40,.08,black);
+        beam([x,1.22,z],[x,1.22,side*2.05],.095,iron);
+        cylinder(x,1.22,side*2.02,.105,.16,iron,8);
+        box(x,1.02,side*1.48,.74,.12,.16,hullDark);
       }
+    }
+    // Decorative wheel and anchor.
+    cylinder(4.0,2.9,0,.48,.12,gold,10);
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4;
+      beam([4.0,2.94,0],[4.0+Math.cos(a)*.62,3.15,Math.sin(a)*.62],.045,hullLight);
+    }
+    beam([-5.7,1.55,-1.4],[-6.2,.55,-2.0],.08,iron);
+    beam([-6.2,.55,-2.0],[-6.7,.48,-1.85],.08,iron);
+    // Gold trim and lanterns at the stern.
+    for(const side of [-1,1]){
+      cylinder(6.55,3.65,side*.82,.16,.48,gold,8);
+      box(6.55,3.9,side*.82,.25,.26,.25,[.78,.42,.12]);
     }
   });
 }
@@ -202,7 +238,7 @@ export function createFleetRenderer(gl) {
   const program=programFor(gl);
   const locations={position:gl.getAttribLocation(program,"position"),normal:gl.getAttribLocation(program,"normal"),color:gl.getAttribLocation(program,"color"),mvp:gl.getUniformLocation(program,"mvp"),model:gl.getUniformLocation(program,"model")};
   const meshes=[
-    {mesh:triremeMesh(),x:0,y:0,z:0,r:0,s:1.0},
+    {mesh:pirateGalleonMesh(),x:0,y:0,z:0,r:0,s:1.0},
     {mesh:islandMesh(2),x:-22,y:0,z:-26,s:1.3},
     {mesh:islandMesh(5),x:25,y:0,z:-30,s:1.7},
     {mesh:islandMesh(8),x:30,y:0,z:18,s:1.1}
