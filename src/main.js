@@ -11,7 +11,7 @@ const frameInterval=1000/targetFPS;
 let gl=canvas.getContext("webgl",{alpha:false,antialias:false,depth:true,stencil:false,powerPreference:"low-power",preserveDrawingBuffer:false});
 if(!gl)gl=canvas.getContext("experimental-webgl");
 let ocean=null,fleet=null,raf=0,running=false,lastFrame=0,sampleStart=0,sampleFrames=0;
-let quality=isMobile?.78:1,yaw=0,targetYaw=0,pitch=0,targetPitch=0,dragging=false,lastX=0,lastY=0,width=1,height=1;
+let quality=isMobile ? 0.78 : 1,yaw=0,targetYaw=0,pitch=0,targetPitch=0,dragging=false,lastX=0,lastY=0,width=1,height=1;
 
 function showError(message){
  loading.hidden=true;error.hidden=false;error.textContent=message;
