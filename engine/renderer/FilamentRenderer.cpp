@@ -35,7 +35,7 @@ struct GpuVertex { float px,py,pz,nx,ny,nz,u,v; };
 void freeGpuBuffer(void* data, std::size_t, void*) {
     delete[] static_cast<std::uint8_t*>(data);
 }
-filament::BufferDescriptor makeBuffer(const void* source, std::size_t size) {
+filament::backend::BufferDescriptor makeBuffer(const void* source, std::size_t size) {
     auto* copy = new std::uint8_t[size];
     std::memcpy(copy, source, size);
     return {copy, size, freeGpuBuffer};
@@ -60,7 +60,6 @@ void setTransform(filament::Engine& engine, utils::Entity entity,
     using namespace filament::math;
     auto& manager = engine.getTransformManager();
     const auto instance = manager.getInstance(entity);
-    if (!instance) return;
     const float radians = transform.headingDegrees * 0.01745329251994329577F;
     const mat4f rotation{quatf::fromAxisAngle(float3{0.0f,1.0f,0.0f}, radians)};
     const mat4f matrix = mat4f::translation(float3{transform.position.x, transform.position.y, transform.position.z})
@@ -137,7 +136,7 @@ void FilamentRenderer::setWorld(const ShipScene* ships, const OceanState* ocean)
 }
 
 bool FilamentRenderer::createWorldGeometry() {
-    if (!engine_ || !scene_ || !surfaceMaterial_ || !shipScene_) return false;
+    if (!engine_ || !scene_ || !surfaceMaterial_ || !shipScene_ || shipMaterials_.size()!=MATERIAL_COUNT || !oceanMaterial_) return false;
     destroyWorldGeometry();
     bool ok = true;
     const auto& ships = shipScene_->ships();
