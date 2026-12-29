@@ -1,0 +1,1 @@
+Texture assets; provide ASTC plus device-compatible fallback variants.
