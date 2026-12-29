@@ -205,16 +205,25 @@ function pirateGalleonMesh() {
   });
 }
 
-function islandMesh(seed) {
+function openOceanMesh() {
   return buildMesh(({tri})=>{
-    const count=9,ring=[];
-    for(let i=0;i<count;i++){
-      const a=i*2*Math.PI/count,r=3.2+Math.sin(i*12.3+seed)*.55;
-      ring.push([Math.cos(a)*r,0,Math.sin(a)*r]);
+    // Broad, gently undulating water surface. It extends well beyond the camera view,
+    // so the hull visually enters the sea instead of appearing on a separate island.
+    const cells=64,extent=105,step=extent*2/cells;
+    const point=(ix,iz)=>{
+      const x=-extent+ix*step,z=-extent+iz*step;
+      const y=.31+Math.sin(x*.105+z*.072)*.035+Math.sin(z*.19-x*.055)*.018;
+      return [x,y,z];
+    };
+    for(let iz=0;iz<cells;iz++){
+      for(let ix=0;ix<cells;ix++){
+        const a=point(ix,iz),b=point(ix+1,iz),c=point(ix+1,iz+1),d=point(ix,iz+1);
+        const shade=.0+((ix*7+iz*11)%9)*.002;
+        const blue=[.018+shade,.19+shade,.245+shade];
+        tri(a,c,b,blue);
+        tri(a,d,c,blue);
+      }
     }
-    const peak=[Math.sin(seed)*.7,3.8+(seed%3)*.55,Math.cos(seed)*.6],base=[0,-.15,0];
-    const rock=[.23,.29,.30],shadow=[.12,.18,.20],sun=[.38,.40,.37];
-    for(let i=0;i<count;i++){const j=(i+1)%count;tri(ring[i],ring[j],peak,i%3===0?sun:(i%2?rock:shadow));tri(base,ring[j],ring[i],shadow);}
   });
 }
 function perspective(fov,aspect,near,far) {
@@ -238,10 +247,8 @@ export function createFleetRenderer(gl) {
   const program=programFor(gl);
   const locations={position:gl.getAttribLocation(program,"position"),normal:gl.getAttribLocation(program,"normal"),color:gl.getAttribLocation(program,"color"),mvp:gl.getUniformLocation(program,"mvp"),model:gl.getUniformLocation(program,"model")};
   const meshes=[
-    {mesh:pirateGalleonMesh(),x:0,y:0,z:0,r:0,s:1.0},
-    {mesh:islandMesh(2),x:-22,y:0,z:-26,s:1.3},
-    {mesh:islandMesh(5),x:25,y:0,z:-30,s:1.7},
-    {mesh:islandMesh(8),x:30,y:0,z:18,s:1.1}
+    {mesh:openOceanMesh(),x:0,y:0,z:0,r:0,s:1.0},
+    {mesh:pirateGalleonMesh(),x:0,y:0,z:0,r:0,s:1.0}
   ];
   const all=meshes.map(o=>{
     const buffer=gl.createBuffer();
