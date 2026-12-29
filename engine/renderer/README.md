@@ -1,27 +1,38 @@
-# SHOHIN ENGINE — Filament renderer
+# SHOHIN NAVAL WAR — Filament world rendering
 
-The optional native renderer owns the real Filament Engine, native-window
-SwapChain, Renderer, Scene, View, Camera, starter skybox and directional sun.
+## Implemented in the native renderer
+- Uploads procedural ShipScene vertex data to Filament VertexBuffers.
+- Splits triangles by ShipMaterial and creates a separate Filament renderable
+  for hull, deck, structure, dark metal, glass, flight deck, markings, rails
+  and sensors.
+- Applies each ShipInstance transform through TransformManager.
+- Builds a 72 x 72 ocean grid with dynamic vertex updates, wave displacement
+  and analytical surface normals.
+- Uses one lit PBR material package with per-instance base color, metallic
+  and roughness values.
 
-## Native-window lifecycle
-1. Create a FilamentRenderer on the render thread.
-2. Call initialize(ANativeWindow*) after Android supplies a valid surface.
-3. Call resize(width, height) when the surface size changes.
-4. Call renderFrame() from the frame loop.
-5. Call shutdown() before releasing the native window.
+## Material package
+Compile the source using the `matc` executable from the same Filament SDK
+version used by the app:
 
-The caller owns the ANativeWindow reference and must keep it alive until
-shutdown() completes.
+```sh
+matc -a opengl -p mobile -o shohin_surface.filamat assets/materials/shohin_surface.mat
+```
 
-## Build
-Configure with -DSHOHIN_WITH_FILAMENT=ON and provide a Filament C++ SDK
-package that exports the filament CMake target. Use matching versions of
-runtime libraries and the matc material compiler.
+Pass the resulting package bytes to
+`FilamentRenderer::loadMaterialPackage(data, size)`, then call
+`setWorld(&engine.shipScene(), &oceanState)`. The byte array only needs to
+remain valid until loadMaterialPackage returns.
 
-## Still pending
-This milestone connects the actual Filament frame lifecycle and starter
-environment. Procedural ShipScene meshes are not uploaded to Filament yet;
-the next step is VertexBuffer / IndexBuffer creation, material instances,
-RenderableManager registration and transforms. Ocean geometry, PBR materials,
-Android Activity / Surface wiring, and the separate WASM renderer target are
-also pending.
+The Android native bridge exposes a matching native material-loading entry
+point. The Android app must copy the compiled .filamat from its packaged
+assets and pass its bytes to that entry point before expecting ship/ocean
+geometry to appear.
+
+## Important integration boundary
+The current repository still has no complete Android Activity / SurfaceView
+application shell and no generated APK. The renderer now has the geometry,
+material-instance, transform and animated-ocean path, but an Android app must
+supply a valid ANativeWindow and the compiled material package. The CI core
+job does not compile Filament-enabled sources; run a build against the pinned
+Filament SDK before calling the native renderer device-verified.
