@@ -32,7 +32,12 @@ bool FilamentRenderer::initialize(void* nativeWindow) {
     const auto lightResult = filament::LightManager::Builder(filament::LightManager::Type::SUN)
         .color({1.0f, 0.91f, 0.78f}).intensity(110000.0f)
         .direction({-0.35f, -1.0f, -0.22f}).castShadows(true).build(*engine_, sunEntity_);
-    if (lightResult != filament::LightManager::Success) { shutdown(); return false; }
+    if (lightResult != filament::LightManager::Success) {
+        utils::EntityManager::get().destroy(sunEntity_);
+        sunEntity_.clear();
+        shutdown();
+        return false;
+    }
     scene_->addEntity(sunEntity_);
     scene_->setSkybox(skybox_);
     view_->setScene(scene_);
