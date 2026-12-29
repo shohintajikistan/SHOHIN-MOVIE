@@ -1,0 +1,1 @@
+3D models in glTF/GLB where practical; add LOD variants.
