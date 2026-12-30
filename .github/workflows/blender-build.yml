@@ -18,17 +18,17 @@ concurrency:
 jobs:
   build-ship:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 90
     steps:
       - name: Get game source
         uses: actions/checkout@v4
         with:
           ref: main
 
-      - name: Install free Blender
+      - name: Install minimal Blender package
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y --no-install-recommends blender
           blender --version
 
       - name: Generate detailed 3D ship and export GLB
