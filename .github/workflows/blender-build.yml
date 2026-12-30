@@ -1,0 +1,51 @@
+name: Build 3D ship model with Blender
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/blender/**"
+      - ".github/workflows/blender-build.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: blender-asset-build
+  cancel-in-progress: true
+
+jobs:
+  build-ship:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Get game source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Install free Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+
+      - name: Generate detailed 3D ship and export GLB
+        run: |
+          mkdir -p assets/models
+          blender --background --factory-startup --python tools/blender/build_galleon.py -- --output assets/models/pirate_galleon.glb
+          test -s assets/models/pirate_galleon.glb
+          ls -lh assets/models/pirate_galleon.glb
+
+      - name: Save generated model to the game repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/models/pirate_galleon.glb
+          if git diff --cached --quiet; then
+            echo "No model changes to save."
+          else
+            git commit -m "Generate detailed 3D pirate galleon with Blender"
+            git push origin HEAD:main
+          fi
